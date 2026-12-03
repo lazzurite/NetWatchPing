@@ -173,7 +173,7 @@ func GetCountry(db *geoip2.Reader, addr string) string {
 type Site struct {
 	Name    string `json:"name"`
 	Address string `json:"address"`
-	Country string `json:"country"` // <-- Add this single line to your existing struct
+	Country string `json:"country"` 
 }
 
 func CheckAll(Targets []Target, db *geoip2.Reader) string {
