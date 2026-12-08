@@ -1,0 +1,34 @@
+[
+  {
+    "name": "Google",
+    "address": "google.com"
+  },
+  {
+    "name": "Epic Games",
+    "address": "epicgames.com"
+  },
+  {
+    "name": "Microsoft",
+    "address": "microsoft.com"
+  },
+  {
+    "name": "Facebook",
+    "address": "facebook.com"
+  },
+  {
+    "name": "Amazon",
+    "address": "amazon.com"
+  },
+  {
+    "name": "Steam",
+    "address": "store.steampowered.com"
+  },
+  {
+    "name": "CBC",
+    "address": "cbc.ca"
+  },
+  {
+    "name": "Yandex",
+    "address": "ya.ru"
+  }
+]
