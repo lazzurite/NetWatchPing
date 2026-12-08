@@ -27,7 +27,6 @@
 
 *Built using Go package documentation from https://pkg.go.dev, Fyne guides from https://docs.fyne.io, and research assistance from Google AI.*
 
-<img width="1658" height="1064" alt="5242363758275931099" src="https://github.com/user-attachments/assets/cb3d7e14-9d60-42a6-80f5-5e97ecd6bb7b" />
-<img width="1658" height="1064" alt="5242363758275931099" src="https://github.com/user-attachments/assets/832d7d58-cd69-4e49-9502-071f29053a96" />
+
 <img width="2560" height="1600" alt="NWPWork" src="https://github.com/user-attachments/assets/69213f97-068a-4318-8cd9-ad2e1c164f67" />
 
