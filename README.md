@@ -22,6 +22,16 @@
 
 * **Bypasses ICMP Blocking:** Many gaming and cloud servers (such as Epic Games) drop ICMP echo requests to mitigate DDoS attacks, whereas TCP/TLS checks test the actual service port (`443`).
 * **Exposes Real VPN Latency:** Local TUN-mode VPN clients often accept TCP connections locally in `1–3ms` before forwarding traffic through the tunnel. Because a local VPN client cannot forge a remote server's TLS `ServerHello`, measuring the **TLS Handshake** reveals the true end-to-end round-trip latency and catches routing/DPI timeouts.
+  
+## How to Read the Numbers
+
+* **`Duration(TCP)`:** Measures raw TCP connection time. Without a VPN, this is close to your normal ping. With a TUN-mode VPN, your local VPN client often accepts TCP immediately (`1–3 ms`), so this number only confirms the local tunnel is active.
+* **`Duration(TLS)`:** Measures the full encrypted handshake with the real server. Over a VPN, this includes the tunnel setup and remote handshake, so it is typically **~2× higher than raw ICMP ping** — think of it as **real connection delay** rather than single-trip ping.
+  * **Under 150 ms:** Fast, clean route.
+  * **150–300 ms:** Normal, usable VPN latency.
+  * **300–500+ ms:** Distant server (e.g., US-hosted services from a European node) or congested/throttled route.
+  * **`Timeout` (with `1–3 ms` TCP):** Your VPN accepted the request locally, but the remote server never replied (dead node, blocked domain, or broken routing rule).
+  * 
 
 ---
 
