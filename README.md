@@ -1,13 +1,15 @@
 # NetWatchPing
 
-**NetWatchPing** is a cross-platform TCP and TLS server availability and latency monitor built in Go and Fyne.
+**NetWatchPing** is a cross-platform TCP, TLS, and warm HTTP/2 server availability and latency monitor built in Go and Fyne.
 
-<img width="1658" height="1064" alt="5242363758275931099" src="https://github.com/user-attachments/assets/afa50e5e-d675-4689-abec-f465c0c2ea26" />
+<img width="2560" height="1600" alt="122" src="https://github.com/user-attachments/assets/b84ae727-695f-4681-a908-e465e703b86a" />
+
 
 ## Features
 
-* **Live Monitoring:** Checks servers from `targets.json` every 5 seconds and displays live status, region, TCP latency, and TLS handshake latency.
-* **True VPN Latency (TLS Ping):** Measures both raw TCP connection time and full TLS handshake time so you can see real end-to-end latency even behind TUN-mode VPNs.
+* **Live Monitoring:** Checks servers from `targets.json` every few seconds and displays live status, region, TCP latency, TLS handshake latency, and warm HTTP/2 ping.
+* **True 1-RTT VPN Ping (Warm HTTP/2 `PING`):** Keeps a persistent HTTP/2 connection open to each server and sends lightweight 8-byte protocol-level `PING` frames — measuring real end-to-end 1-RTT latency over VPNs without requesting webpages or triggering anti-bot blocks.
+* **Cold Connection Delay (TCP + TLS):** Shows both raw TCP dial time and full TLS handshake time alongside warm HTTP/2 ping so you can spot FakeIP adapters, slow handshakes, and silent DPI/routing timeouts.
 * **Built-in Server Manager:** Add or delete servers directly from the GUI (just enter the domain name, e.g., `store.steampowered.com` — port `443` is handled automatically).
 * **Optional GeoIP Support:** Place a `GeoIP.mmdb` database file next to the executable to display server country codes in the **Region** column. If the file is missing, the app runs seamlessly without it and displays `-`.
 * **Zero Setup:** Automatically creates `targets.json` next to the executable on first launch.
@@ -18,26 +20,25 @@
 * **Linux:** Download `NetWatchPing-linux` from the [Releases](../../releases) page, make it executable (`chmod +x NetWatchPing-linux`), and launch it (`./NetWatchPing-linux`).
 * **Optional GeoIP:** If you want server country codes, download `GeoIP.mmdb` from the Releases page and place it in the same folder as the executable. *(Note: When using a VPN with FakeIP enabled, the Region column will show `-` because FakeIP addresses do not map to a physical country.)*
 
-## Why TCP + TLS Instead of ICMP?
+## Why TCP + TLS + Warm HTTP/2 Instead of ICMP or HTTP GET?
 
-* **Bypasses ICMP Blocking:** Many gaming and cloud servers (such as Epic Games) drop ICMP echo requests to mitigate DDoS attacks, whereas TCP/TLS checks test the actual service port (`443`).
-* **Exposes Real VPN Latency:** Local TUN-mode VPN clients often accept TCP connections locally in `1–3ms` before forwarding traffic through the tunnel. Because a local VPN client cannot forge a remote server's TLS `ServerHello`, measuring the **TLS Handshake** reveals the true end-to-end round-trip latency and catches routing/DPI timeouts.
-  
+* **Bypasses ICMP Blocking & Proxy Limits:** Many cloud and gaming servers drop ICMP echo requests, and proxy VPN protocols (VLESS, Trojan, Hysteria2) do not forward raw ICMP end-to-end.
+* **Beats FakeIP Local Handshakes:** Local TUN-mode VPN clients often accept TCP connections immediately in `1–7 ms` before forwarding traffic. Measuring the **TLS Handshake** and **HTTP/2 `PING`** forces traffic all the way through the tunnel to the real server.
+* **No HTTP `GET` Overhead:** Unlike HTTP `GET`/`HEAD` requests, HTTP/2 `PING` frames never fetch a webpage — avoiding redirects, HTML payloads, server processing time, and Cloudflare/WAF 403 blocks.
+
 ## How to Read the Numbers
 
-* **`Duration(TCP)`:** Measures raw TCP connection time. Without a VPN, this is close to your normal ping. With a TUN-mode VPN, your local VPN client often accepts TCP immediately (`1–7 ms`), so this number only confirms the local tunnel is active.
-* **`Duration(TLS)`:** Measures the full encrypted handshake with the real server. Over a VPN, this includes the tunnel setup and remote handshake, so it is typically **~1.5× higher than raw proxy ping** — think of it as **real connection delay** rather than single-trip ping.
+* **`Duration(TCP)`:** Measures raw TCP connection time. Without a VPN, this is close to your normal ping. With a TUN-mode VPN, your local client often accepts TCP immediately (`1–7 ms`), confirming the local tunnel is active.
+* **`Duration(TLS)`:** Measures a fresh (cold) encrypted handshake with the real server. Over a VPN, this includes tunnel setup and remote handshake, so it is typically **~1.5× higher than raw proxy ping** — think of it as **real connection delay** when opening a new site.
   * **Under 150 ms:** Fast, clean route.
   * **150–300 ms:** Normal, usable VPN latency.
   * **300–500+ ms:** Distant server (e.g., US-hosted services from a European node) or congested/throttled route.
   * **`Timeout` (with `1–7 ms` TCP):** Your VPN accepted the request locally, but the remote server never replied (dead node, blocked domain, or broken routing rule).
-
-  
+* **`Duration(HTTP)`:** Measures true **1-RTT round-trip ping** over a warm HTTP/2 connection — the closest match to real network latency through a VPN.
+  * **`No HTTP2 support`:** Normal for HTTP/1.1-only endpoints (such as `amazon.com`); use `Duration(TLS)` for those hosts.
 
 ---
 
 *Built using Go package documentation from https://pkg.go.dev, Fyne guides from https://docs.fyne.io, and research assistance from Google AI.*
 
-
-<img width="2560" height="1600" alt="NWPWork" src="https://github.com/user-attachments/assets/69213f97-068a-4318-8cd9-ad2e1c164f67" />
-
+<img width="1280" height="689" alt="5251214521936850390" src="https://github.com/user-attachments/assets/7c82869b-702a-4a9b-bfa0-b7b270b9bddc" />
