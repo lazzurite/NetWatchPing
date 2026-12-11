@@ -2,8 +2,8 @@
 
 **NetWatchPing** is a cross-platform TCP, TLS, and warm HTTP/2 server availability and latency monitor built in Go and Fyne.
 
-<img width="2560" height="1600" alt="122" src="https://github.com/user-attachments/assets/b84ae727-695f-4681-a908-e465e703b86a" />
 
+<img width="1280" height="689" alt="5251214521936850390" src="https://github.com/user-attachments/assets/4ad5d6d1-ea35-4451-ab60-658f3d45c5e0" />
 
 ## Features
 
@@ -41,4 +41,5 @@
 
 *Built using Go package documentation from https://pkg.go.dev, Fyne guides from https://docs.fyne.io, and research assistance from Google AI.*
 
-<img width="1280" height="689" alt="5251214521936850390" src="https://github.com/user-attachments/assets/7c82869b-702a-4a9b-bfa0-b7b270b9bddc" />
+<img width="2560" height="1600" alt="122" src="https://github.com/user-attachments/assets/3edb0d3c-654b-497e-8eb9-4072c9470303" />
+
