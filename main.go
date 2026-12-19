@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"runtime/debug"
 	"sort"
 	"strings"
 	"sync"
@@ -69,7 +70,7 @@ func main() {
 
 	//Building a Fyne window
 	a := app.New()
-	w := a.NewWindow("NetWatchPing by lazzurite v1.3")
+	w := a.NewWindow("NetWatchPing by lazzurite v1.3.1")
 	w.Resize(fyne.NewSize(1200, 600))
 	statusLabel := widget.NewLabel("Checking servers...")
 	statusLabel.TextStyle = fyne.TextStyle{Monospace: true}
@@ -125,6 +126,13 @@ func main() {
 	w.SetContent(container.NewVBox(statusLabel, addLabel, nameEntry, addressEntry, addButton, delLabel, delEntry, delButton, infoLabel))
 
 	go func() {
+		defer func() { //If a reconnection caused a crash
+			if r := recover(); r != nil {
+				fmt.Println("Recovered:", r)
+				statusLabel.SetText(string(debug.Stack()))
+			}
+		}()
+
 		// Initial check before the ticker starts
 		check := CheckAll(Targets, db)
 		fyne.Do(func() {
@@ -135,6 +143,10 @@ func main() {
 			check = CheckAll(Targets, db)
 			fyne.Do(func() {
 				statusLabel.SetText(check)
+
+				//If something stretched the window
+				currentHeight := w.Canvas().Size().Height
+				w.Resize(fyne.NewSize(1200, currentHeight))
 			})
 		}
 	}()
@@ -403,5 +415,8 @@ func formatErr(err error) string {
 func isConnReset(err error) bool {
 	return errors.Is(err, syscall.ECONNRESET) || strings.Contains(strings.ToLower(err.Error()), "connection reset") ||
 		strings.Contains(strings.ToLower(err.Error()), "forcibly closed") ||
-		strings.Contains(strings.ToLower(err.Error()), "protocol error")
+		strings.Contains(strings.ToLower(err.Error()), "protocol error") ||
+		strings.Contains(strings.ToLower(err.Error()), "EOF") ||
+		strings.Contains(strings.ToLower(err.Error()), "handshake") ||
+		strings.Contains(strings.ToLower(err.Error()), ">")
 }
